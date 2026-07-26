@@ -1,0 +1,6 @@
+{
+  "name": "Abidarman App Hub",
+  "description": "A glassmorphism web app portal and deployment launcher for Grade 10 student Abidarman and his father to launch, manage, and showcase multiple web applications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
