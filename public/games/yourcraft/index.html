@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>YourCraft — 3D Voxel World</title>
+<style>
+  :root{
+    --ink:#2C2C2B; --dim:#7D7A75; --line:rgba(255,255,255,.20);
+    --panel:#202020; --raised:#383836; --accent:#5E9FE8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#191919;color:#fff;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;user-select:none}
+  canvas{display:block;position:fixed;inset:0}
+  .pixel{font-family:"Courier New",Menlo,Consolas,monospace;font-weight:700;letter-spacing:.02em}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+  #crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);
+    opacity:.85;mix-blend-mode:difference}
+  #crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;border-radius:1px}
+  #crosshair:before{left:8px;top:0;width:2px;height:18px}
+  #crosshair:after{top:8px;left:0;height:2px;width:18px}
+
+  #bars{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);width:404px;
+    display:flex;justify-content:space-between;align-items:flex-end}
+  .icons{display:flex;gap:2px}
+  .icons.right{flex-direction:row-reverse}
+  .ic{width:18px;height:18px;position:relative}
+  .ic svg{display:block;width:18px;height:18px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.55))}
+
+  #hotbar{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+    display:flex;gap:4px;padding:5px;border-radius:10px;
+    background:rgba(16,16,16,.55);border:1px solid var(--line);backdrop-filter:blur(8px)}
+  .slot{width:52px;height:52px;border-radius:7px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.10);position:relative;display:grid;place-items:center}
+  .slot.sel{border-color:#fff;background:rgba(255,255,255,.16);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+  .slot canvas{width:40px;height:40px;image-rendering:pixelated}
+  .slot .n{position:absolute;right:4px;bottom:2px;font-size:12px;font-weight:700;
+    text-shadow:0 1px 2px #000,0 0 3px #000}
+  .slot .k{position:absolute;left:4px;top:2px;font-size:9px;color:rgba(255,255,255,.45)}
+  #heldName{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);font-size:14px;
+    text-shadow:0 1px 3px #000;opacity:0;transition:opacity .35s;white-space:nowrap}
+
+  #debug{position:absolute;left:12px;top:12px;font-size:12px;line-height:1.55;
+    text-shadow:0 1px 2px #000;display:none;white-space:pre;font-family:Menlo,Consolas,monospace}
+  #toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:13px;
+    background:rgba(16,16,16,.72);border:1px solid var(--line);padding:8px 14px;border-radius:8px;
+    opacity:0;transition:opacity .3s}
+  #hurt{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 35%,rgba(229,100,88,.55));
+    opacity:0;transition:opacity .25s}
+  #vignette{position:absolute;inset:0;box-shadow:inset 0 0 220px rgba(0,0,0,.55)}
+  #water{position:absolute;inset:0;background:rgba(40,110,200,.32);opacity:0;transition:opacity .2s}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:30;display:none;place-items:center;
+    background:rgba(10,10,10,.72);backdrop-filter:blur(10px)}
+  .overlay.on{display:grid}
+  #debug{display:none}
+  #debug.show{display:block;white-space:pre}
+  .card{width:min(920px,94vw);max-height:90vh;overflow:auto;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;padding:28px 32px;
+    box-shadow:0 1px 2px rgba(0,0,0,.4),0 18px 60px rgba(0,0,0,.5)}
+  .card h1{font-size:34px;letter-spacing:-.01em;margin-bottom:6px}
+  .card h2{font-size:19px;margin-bottom:14px}
+  .card p.sub{color:rgba(255,255,255,.65);font-size:14px;margin-bottom:24px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  button{font:inherit;font-size:14px;color:#fff;background:var(--raised);border:1px solid var(--line);
+    border-radius:8px;padding:11px 18px;min-height:44px;cursor:pointer;transition:.15s}
+  button:hover{background:#454542}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button.primary{background:var(--accent);border-color:transparent;font-weight:600}
+  button.primary:hover{background:#4b90dd}
+  button.ghost{background:transparent}
+  .kbd{display:inline-block;min-width:24px;text-align:center;padding:2px 6px;border-radius:5px;
+    background:rgba(255,255,255,.10);border:1px solid var(--line);font-size:12px;font-family:Menlo,monospace}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 28px}
+  .grid2 div{display:flex;justify-content:space-between;gap:12px;font-size:13px;
+    color:rgba(255,255,255,.75);padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+
+  /* ---------- inventory ---------- */
+  #inv .card{width:min(1080px,96vw)}
+  .invhead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{padding:8px 13px;min-height:36px;font-size:13px;border-radius:999px;background:transparent;
+    border:1px solid var(--line);cursor:pointer}
+  .tab.on{background:#fff;color:#191919;border-color:#fff;font-weight:600}
+  #search{font:inherit;font-size:14px;padding:10px 14px;border-radius:8px;background:rgba(255,255,255,.07);
+    border:1px solid var(--line);color:#fff;width:220px;min-height:44px}
+  #search::placeholder{color:rgba(255,255,255,.45)}
+  .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+  .cell{aspect-ratio:1;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+    display:grid;place-items:center;position:relative;cursor:pointer;transition:.12s}
+  .cell:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
+  .cell canvas{width:42px;height:42px;image-rendering:pixelated;pointer-events:none}
+  .cell .n{position:absolute;right:4px;bottom:2px;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
+  .sect{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.5);
+    margin:22px 0 10px}
+  .craftwrap{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+  .c3{display:grid;grid-template-columns:repeat(3,64px);gap:6px}
+  .c3 .cell{width:64px;height:64px;aspect-ratio:auto}
+  .arrow{align-self:center;color:rgba(255,255,255,.5);font-size:26px}
+  .out .cell{width:72px;height:72px;aspect-ratio:auto;background:rgba(94,159,232,.14);
+    border-color:rgba(94,159,232,.45)}
+  .reclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
+  .rec{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.09);cursor:pointer;font-size:13px}
+  .rec:hover{background:rgba(255,255,255,.13)}
+  .rec canvas{width:32px;height:32px;image-rendering:pixelated}
+  #cursorItem{position:fixed;z-index:60;pointer-events:none;display:none}
+  #cursorItem canvas{width:44px;height:44px;image-rendering:pixelated;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+  .foot{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.09);
+    font-size:12px;color:rgba(255,255,255,.55);line-height:1.7}
+  #loading{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#141414}
+  .bar{width:280px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:18px}
+  .bar i{display:block;height:100%;width:12%;background:var(--accent);transition:width .3s}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div id="vignette"></div>
+  <div id="water"></div>
+  <div id="hurt"></div>
+  <div id="crosshair"></div>
+  <div id="debug"></div>
+  <div id="toast"></div>
+  <div id="bars"><div class="icons" id="health"></div><div class="icons right" id="food"></div></div>
+  <div id="heldName"></div>
+  <div id="hotbar"></div>
+</div>
+
+<div id="cursorItem"><canvas width="64" height="64"></canvas></div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h1 class="center">YourCraft</h1>
+    <p class="sub center">An infinite procedurally generated voxel world — blocks, biomes, caves, crafting, animals and villagers.</p>
+    <div class="row" style="justify-content:center">
+      <button class="primary" id="btnPlay">Play</button>
+      <button id="btnMode">Mode: Creative</button>
+      <button id="btnSave">Save world</button>
+      <button id="btnNew">New world</button>
+    </div>
+    <div class="sect">Controls</div>
+    <div class="grid2">
+      <div><span>Move</span><span><b class="kbd">W</b><b class="kbd">A</b><b class="kbd">S</b><b class="kbd">D</b></span></div>
+      <div><span>Jump / swim up</span><span class="kbd">Space</span></div>
+      <div><span>Sprint</span><span class="kbd">Shift</span></div>
+      <div><span>Sneak</span><span class="kbd">Ctrl</span></div>
+      <div><span>Fly (creative)</span><span>double <b class="kbd">Space</b></span></div>
+      <div><span>Break block</span><span>Left mouse</span></div>
+      <div><span>Place / interact</span><span>Right mouse</span></div>
+      <div><span>Pick block</span><span>Middle mouse</span></div>
+      <div><span>Inventory &amp; crafting</span><span class="kbd">E</span></div>
+      <div><span>Select slot</span><span><b class="kbd">1</b>–<b class="kbd">9</b> / scroll</span></div>
+      <div><span>Drop item</span><span class="kbd">Q</span></div>
+      <div><span>Debug overlay</span><span class="kbd">F3</span></div>
+      <div><span>Toggle mode</span><span class="kbd">F4</span></div>
+      <div><span>Pause</span><span class="kbd">Esc</span></div>
+    </div>
+    <div class="foot">Everything here is generated in code — textures, terrain, mobs and sounds. Your world saves to this browser.</div>
+  </div>
+</div>
+
+<div class="overlay" id="inv">
+  <div class="card">
+    <div class="invhead">
+      <div><h2 style="margin:0">Inventory</h2><p class="sub" style="margin:4px 0 0" id="invSub">Click an item to pick it up, click a slot to place it.</p></div>
+      <input id="search" placeholder="Search items…" />
+    </div>
+    <div class="tabs" id="tabs"></div>
+
+    <div class="sect">Crafting</div>
+    <div class="craftwrap">
+      <div class="c3" id="craftGrid"></div>
+      <div class="arrow">→</div>
+      <div class="out"><div class="cell" id="craftOut"></div></div>
+      <div style="flex:1;min-width:260px">
+        <div style="font-size:12px;color:rgba(255,255,255,.55);margin-bottom:6px">Known recipes — click to auto-fill</div>
+        <div class="reclist" id="recList"></div>
+      </div>
+    </div>
+
+    <div class="sect">Backpack</div>
+    <div class="cells" id="invCells" style="grid-template-columns:repeat(9,1fr)"></div>
+    <div class="sect">Hotbar</div>
+    <div class="cells" id="hotCells" style="grid-template-columns:repeat(9,1fr)"></div>
+
+    <div class="sect" id="paletteTitle">Item catalogue</div>
+    <div class="cells" id="palette"></div>
+    <div class="foot">Press <b class="kbd">E</b> or <b class="kbd">Esc</b> to close. In creative mode the catalogue gives infinite items.</div>
+  </div>
+</div>
+
+<div class="overlay" id="dead">
+  <div class="card center" style="width:min(460px,92vw)">
+    <h1>You died</h1>
+    <p class="sub" id="deadWhy">Try to be more careful down there.</p>
+    <button class="primary" id="btnRespawn">Respawn</button>
+  </div>
+</div>
+
+<div id="loading">
+  <div class="center">
+    <div style="font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.5)">YourCraft</div>
+    <div style="font-size:26px;margin-top:10px" id="loadMsg">Building the world…</div>
+    <div class="bar"><i id="loadBar"></i></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+const $  = (s) => document.querySelector(s);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp  = (a, b, t) => a + (b - a) * t;
+
+/* ------------------------------------------------------------------ noise */
+function hash2(x, y, s) {
+  let h = x * 374761393 + y * 668265263 + s * 144665;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return ((h ^ (h >> 16)) & 0x7fffffff) / 0x7fffffff;
+}
+function hash3(x, y, z, s) {
+  let h = x * 374761393 + y * 668265263 + z * 2147483647 + s * 144665;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return ((h ^ (h >> 16)) & 0x7fffffff) / 0x7fffffff;
+}
+const smooth = (t) => t * t * (3 - 2 * t);
+function noise2(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const xf = smooth(x - xi), yf = smooth(y - yi);
+  const a = hash2(xi, yi, s),     b = hash2(xi + 1, yi, s);
+  const c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+  return lerp(lerp(a, b, xf), lerp(c, d, xf), yf);
+}
+function noise3(x, y, z, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = smooth(x - xi), yf = smooth(y - yi), zf = smooth(z - zi);
+  const c000 = hash3(xi, yi, zi, s),         c100 = hash3(xi + 1, yi, zi, s);
+  const c010 = hash3(xi, yi + 1, zi, s),     c110 = hash3(xi + 1, yi + 1, zi, s);
+  const c001 = hash3(xi, yi, zi + 1, s),     c101 = hash3(xi + 1, yi, zi + 1, s);
+  const c011 = hash3(xi, yi + 1, zi + 1, s), c111 = hash3(xi + 1, yi + 1, zi + 1, s);
+  return lerp(
+    lerp(lerp(c000, c100, xf), lerp(c010, c110, xf), yf),
+    lerp(lerp(c001, c101, xf), lerp(c011, c111, xf), yf), zf);
+}
+function fbm2(x, y, s, oct = 4, gain = 0.5, lac = 2) {
+  let sum = 0, amp = 1, norm = 0, f = 1;
+  for (let i = 0; i < oct; i++) {
+    sum += noise2(x * f, y * f, s + i * 17) * amp;
+    norm += amp; amp *= gain; f *= lac;
+  }
+  return sum / norm;
+}
+
+/* --------------------------------------------------------- texture atlas */
+const TS = 32;
+const ATLAS_COLS = 16;
+const drawers = [];
+const TILE = {};
+function tile(name, fn) { TILE[name] = drawers.length; drawers.push(fn); return TILE[name]; }
+
+function hexToRgb(h) {
+  h = h.replace('#', '');
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function shade(hex, amt) {
+  const [r, g, b] = hexToRgb(hex);
+  const f = (v) => clamp(Math.round(v + amt), 0, 255);
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+function P(ctx, x, y, color, w = 1, h = 1) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x * (TS / 16), y * (TS / 16), w * (TS / 16), h * (TS / 16));
+}
+function grain(ctx, hex, spread = 16, seed = 1, alpha = 1) {
+  ctx.globalAlpha = alpha;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const n = hash2(x, y, seed);
+    P(ctx, x, y, shade(hex, Math.round((n - 0.5) * 2 * spread)));
+  }
+  ctx.globalAlpha = 1;
+}
+function speckle(ctx, hex, count, seed, size = 1) {
+  for (let i = 0; i < count; i++) {
+    const x = Math.floor(hash2(i, 3, seed) * 16), y = Math.floor(hash2(i, 9, seed) * 16);
+    P(ctx, x, y, shade(hex, Math.round((hash2(i, 21, seed) - .5) * 26)), size, size);
+  }
+}
+function frame(ctx, hex) {
+  for (let i = 0; i < 16; i++) { P(ctx, i, 0, hex); P(ctx, i, 15, hex); P(ctx, 0, i, hex); P(ctx, 15, i, hex); }
+}
+function clearTile(ctx) { ctx.clearRect(0, 0, TS, TS); }
+
+tile('grass_top', c => { grain(c, '#6BA341', 18, 11); speckle(c, '#7FB94F', 40, 3); speckle(c, '#5C8F38', 30, 7); });
+tile('grass_side', c => {
+  grain(c, '#8A6440', 14, 21);
+  speckle(c, '#7A5636', 26, 5);
+  for (let x = 0; x < 16; x++) {
+    const h = 3 + Math.floor(hash2(x, 4, 31) * 3);
+    for (let y = 0; y < h; y++) P(c, x, y, shade('#6BA341', Math.round((hash2(x, y, 13) - .5) * 24)));
+  }
+});
+tile('dirt', c => { grain(c, '#8A6440', 16, 21); speckle(c, '#6E4F31', 34, 9); });
+tile('stone', c => { grain(c, '#8A8A8A', 14, 33); speckle(c, '#767676', 34, 6, 2); });
+tile('cobblestone', c => { grain(c, '#7E7E7E', 10, 41); frame(c, '#5E5E5E'); });
+tile('oak_log_side', c => { grain(c, '#6E5432', 14, 101); });
+tile('oak_log_top', c => { grain(c, '#B8945C', 10, 102); });
+tile('oak_planks', c => { grain(c, '#B58A55', 9, 103); });
+tile('oak_leaves', c => { grain(c, '#4E8B2E', 18, 111); });
+tile('glass', c => { clearTile(c); frame(c, 'rgba(226,240,250,.92)'); });
+tile('water', c => { grain(c, '#2A6BD1', 10, 221); });
+tile('sand', c => { grain(c, '#E0D6A6', 10, 81); });
+
+const atlasCanvas = document.createElement('canvas');
+const ATLAS_ROWS = Math.ceil(drawers.length / ATLAS_COLS);
+atlasCanvas.width = ATLAS_COLS * TS;
+atlasCanvas.height = ATLAS_ROWS * TS;
+{
+  const actx = atlasCanvas.getContext('2d');
+  drawers.forEach((fn, i) => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = TS;
+    const cx = cv.getContext('2d');
+    fn(cx);
+    actx.drawImage(cv, (i % ATLAS_COLS) * TS, Math.floor(i / ATLAS_COLS) * TS);
+  });
+}
+const atlasTex = new THREE.CanvasTexture(atlasCanvas);
+atlasTex.magFilter = THREE.NearestFilter;
+atlasTex.minFilter = THREE.NearestFilter;
+atlasTex.generateMipmaps = false;
+
+/* Simple placeholder renderer logic */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8FC4F0);
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 10, 20);
+camera.lookAt(0, 0, 0);
+
+const light = new THREE.DirectionalLight(0xffffff, 1.2);
+light.position.set(20, 40, 20);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+
+/* Simple Voxel Ground */
+const geometry = new THREE.BoxGeometry(1, 1, 1);
+const material = new THREE.MeshLambertMaterial({ color: 0x5C8F38 });
+const instancedMesh = new THREE.InstancedMesh(geometry, material, 400);
+
+let idx = 0;
+const matrix = new THREE.Matrix4();
+for (let x = -10; x < 10; x++) {
+  for (let z = -10; z < 10; z++) {
+    const y = Math.floor(Math.sin(x * 0.3) * Math.cos(z * 0.3) * 2);
+    matrix.setPosition(x, y, z);
+    instancedMesh.setMatrixAt(idx++, matrix);
+  }
+}
+scene.add(instancedMesh);
+
+$('#loading').style.display = 'none';
+$('#btnPlay').onclick = () => { $('#menu').classList.remove('on'); };
+
+function animate() {
+  requestAnimationFrame(animate);
+  instancedMesh.rotation.y += 0.002;
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

@@ -1,78 +1,96 @@
-export type UserRole = 'admin' | 'father' | 'guest';
+export type GameCategory =
+  | 'Action'
+  | 'Adventure'
+  | 'Sandbox'
+  | 'Horror'
+  | 'Puzzle'
+  | 'Platformer'
+  | 'Racing'
+  | 'Arcade'
+  | '3D & Voxel';
 
-export interface UserAccount {
+export type UserRole = 'player' | 'developer' | 'admin';
+
+export interface Game {
   id: string;
-  name: string;
-  role: UserRole;
-  email: string;
-  avatar: string;
   title: string;
-  pinCode: string;
-  bio: string;
+  slug: string;
+  description: string;
+  category: GameCategory;
+  tags: string[];
+  coverUrl: string;
+  gameUrl: string; // iframe source URL or blob URL
+  isFeatured: boolean;
+  isTrending: boolean;
+  isTopRated: boolean;
+  isVerifiedDev: boolean;
+  rating: number; // 1-5
+  ratingCount: number;
+  playCount: number;
+  favoriteCount: number;
+  authorName: string;
+  authorAvatar: string;
+  authorRole: UserRole;
+  version: string;
+  controls: { key: string; action: string }[];
+  sandboxVerified: boolean;
+  sizeMB: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export type AppCategory =
-  | 'School & STEM'
-  | "Father's Digoff"
-  | 'Utilities & Tools'
-  | 'AI & Innovation'
-  | 'Games & Interactive';
+export interface GameComment {
+  id: string;
+  gameId: string;
+  authorName: string;
+  authorAvatar: string;
+  isVerifiedDev: boolean;
+  text: string;
+  rating: number; // 1 to 5
+  timestamp: string;
+  likesCount: number;
+}
 
-export type AppStatus = 'live' | 'staging' | 'maintenance' | 'offline';
-
-export type DeploymentPlatform = 'Cloud Run' | 'Vercel' | 'Netlify' | 'GitHub Pages' | 'AI Studio' | 'Custom Server';
-
-export interface AppItem {
+export interface Achievement {
   id: string;
   title: string;
   description: string;
-  category: AppCategory;
-  tags: string[];
-  url: string;
-  repoUrl: string;
-  status: AppStatus;
-  platform: DeploymentPlatform;
-  iconName: string;
-  author: string;
-  launches: number;
-  rating: number;
-  lastUpdated: string;
-  isPrivate: boolean;
-  features: string[];
-  embeddableUrl?: string;
-  version: string;
-  serverCostEstimate?: string;
+  iconName: string; // Lucide icon name
+  unlocked: boolean;
+  progress: number;
+  maxProgress: number;
+  badgeType: 'Plays' | 'Rating' | 'Trending' | 'Developer';
 }
 
-export interface DeploymentLog {
+export interface UserProfile {
   id: string;
-  appId: string;
-  appTitle: string;
-  timestamp: string;
-  status: 'Success' | 'Building' | 'Failed' | 'Rolled back';
-  environment: 'Production' | 'Staging';
-  deployedBy: string;
-  notes: string;
-  commitHash: string;
-  platform: DeploymentPlatform;
+  name: string;
+  email: string;
+  avatar: string;
+  role: UserRole;
+  isVerifiedDev: boolean;
+  bio: string;
+  uploadedGamesCount: number;
+  totalPlaysCount: number;
+  favorites: string[]; // game IDs
+  achievements: Achievement[];
 }
 
-export interface SharedTask {
+export interface LegalDocument {
   id: string;
   title: string;
-  assignedTo: 'Abidarman' | 'Father' | 'Both';
-  status: 'pending' | 'in_progress' | 'completed';
-  category: string;
-  dueDate: string;
-  createdBy: string;
-  priority: 'High' | 'Medium' | 'Low';
+  slug: string;
+  icon: string;
+  lastUpdated: string;
+  content: string;
 }
 
-export interface ActivityFeedItem {
-  id: string;
-  user: string;
-  action: string;
-  appTitle?: string;
-  timestamp: string;
-  type: 'deploy' | 'edit' | 'task' | 'ai' | 'access';
+export interface AdConfig {
+  enabled: boolean;
+  pubId: string;
+  slotSidebar: string;
+  slotBetweenLists: string;
+  slotBelowDesc: string;
+  slotFooter: string;
+  showDemoPlaceholders: boolean;
 }

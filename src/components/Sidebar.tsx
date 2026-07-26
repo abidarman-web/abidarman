@@ -1,159 +1,180 @@
 import React from 'react';
-import { UserAccount } from '../types';
+import { AdConfig } from '../types';
+import { AdUnit } from './AdUnit';
 import {
-  LayoutGrid,
-  Briefcase,
-  GraduationCap,
+  Home,
+  Flame,
   Sparkles,
-  BarChart3,
-  Terminal,
-  Shield,
-  Layers,
-  Zap,
-  Lock,
+  Gamepad2,
+  Star,
+  Trophy,
+  Users,
+  Upload,
   User,
-  Plus
+  Settings,
+  ShieldAlert,
+  FileText,
+  Heart,
+  BarChart2
 } from 'lucide-react';
 
-export type TabType = 'apps' | 'digoff' | 'grade10' | 'ai_studio' | 'analytics' | 'logs';
+export type NavTab =
+  | 'home'
+  | 'trending'
+  | 'new'
+  | 'categories'
+  | 'featured'
+  | 'top_rated'
+  | 'favorites'
+  | 'developers'
+  | 'upload'
+  | 'profile'
+  | 'dashboard'
+  | 'legal';
 
 interface SidebarProps {
-  activeTab: TabType;
-  onTabChange: (tab: TabType) => void;
-  currentUser: UserAccount;
-  onOpenNewAppModal: () => void;
-  totalAppsCount: number;
+  activeTab: NavTab;
+  onTabChange: (tab: NavTab) => void;
+  favoritesCount: number;
+  adConfig: AdConfig;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onTabChange,
-  currentUser,
-  onOpenNewAppModal,
-  totalAppsCount,
+  favoritesCount,
+  adConfig,
 }) => {
-  const navItems: { id: TabType; label: string; icon: React.FC<{ className?: string }>; badge?: string; roleReq?: string }[] = [
-    {
-      id: 'apps',
-      label: 'Web App Hub',
-      icon: LayoutGrid,
-      badge: `${totalAppsCount}`,
-    },
-    {
-      id: 'digoff',
-      label: "Father's Digoff Hub",
-      icon: Briefcase,
-      badge: 'Office',
-      roleReq: 'Father Supervisor',
-    },
-    {
-      id: 'grade10',
-      label: 'Grade 10 STEM Projects',
-      icon: GraduationCap,
-      badge: 'G10',
-    },
-    {
-      id: 'ai_studio',
-      label: 'AI Blueprint Architect',
-      icon: Sparkles,
-      badge: 'Gemini',
-    },
-    {
-      id: 'analytics',
-      label: 'Deployment Analytics',
-      icon: BarChart3,
-    },
-    {
-      id: 'logs',
-      label: 'Deployment Logs',
-      icon: Terminal,
-    },
+  const primaryNav = [
+    { id: 'home', label: 'Home', icon: Home },
+    { id: 'trending', label: 'Trending', icon: Flame, badge: 'HOT' },
+    { id: 'new', label: 'New Releases', icon: Sparkles },
+    { id: 'categories', label: 'Categories', icon: Gamepad2 },
+    { id: 'featured', label: 'Featured', icon: Star },
+    { id: 'top_rated', label: 'Top Rated', icon: Trophy },
+    { id: 'favorites', label: 'Favorites', icon: Heart, count: favoritesCount },
+  ];
+
+  const creatorNav = [
+    { id: 'developers', label: 'Developers', icon: Users },
+    { id: 'upload', label: 'Upload Game', icon: Upload, highlight: true },
+    { id: 'dashboard', label: 'Dev Analytics', icon: BarChart2 },
+  ];
+
+  const userNav = [
+    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'legal', label: 'Terms & Policies', icon: FileText },
   ];
 
   return (
-    <aside className="w-full md:w-64 shrink-0 glass-panel border-r border-white/10 p-4 flex flex-col justify-between gap-6">
-      <div className="space-y-6">
-        {/* User Card Profile Summary */}
-        <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <img
-                src={currentUser.avatar}
-                alt={currentUser.name}
-                className="w-10 h-10 rounded-full object-cover border-2 border-indigo-400 shadow-md"
-              />
-              <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-slate-900" />
-            </div>
-            <div className="overflow-hidden">
-              <h3 className="text-xs font-bold text-white truncate">{currentUser.name}</h3>
-              <p className="text-[11px] text-indigo-300 font-medium truncate">{currentUser.title}</p>
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-white/10">
-            <span>Session Access:</span>
-            <span className="font-semibold text-emerald-400 capitalize">{currentUser.role} Mode</span>
-          </div>
-        </div>
-
-        {/* Navigation Menu */}
+    <aside className="w-full md:w-60 shrink-0 space-y-6 text-xs select-none">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl p-3 space-y-4 shadow-sm">
+        {/* Main Discovery Section */}
         <div className="space-y-1">
-          <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-            Workspace Hubs
-          </p>
-          {navItems.map((item) => {
+          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+            Discover
+          </div>
+          {primaryNav.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => onTabChange(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all duration-200 border ${
+                onClick={() => onTabChange(item.id as NavTab)}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
                   isActive
-                    ? 'bg-indigo-600/30 border-indigo-400/60 text-white shadow-lg shadow-indigo-500/15'
-                    : 'bg-transparent border-transparent text-slate-300 hover:bg-white/5 hover:text-white'
+                    ? 'bg-orange-500 text-white shadow-sm font-semibold'
+                    : 'text-[var(--text-primary)] hover:bg-[var(--hover-orange)]'
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-400' : 'text-slate-400'}`} />
+                <div className="flex items-center gap-2.5">
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-stone-500 dark:text-stone-400'}`} />
                   <span>{item.label}</span>
                 </div>
+
                 {item.badge && (
-                  <span
-                    className={`px-2 py-0.5 text-[10px] rounded-full font-semibold ${
-                      isActive
-                        ? 'bg-indigo-400/30 text-indigo-200 border border-indigo-300/40'
-                        : 'bg-white/10 text-slate-300 border border-white/10'
-                    }`}
-                  >
+                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                    isActive ? 'bg-white/20 text-white' : 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20'
+                  }`}>
                     {item.badge}
+                  </span>
+                )}
+
+                {item.count !== undefined && item.count > 0 && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    isActive ? 'bg-white/20 text-white' : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+                  }`}>
+                    {item.count}
                   </span>
                 )}
               </button>
             );
           })}
         </div>
-      </div>
 
-      {/* Quick Launch & Father Digoff Notice */}
-      <div className="space-y-3">
-        <button
-          onClick={onOpenNewAppModal}
-          className="w-full py-2.5 px-4 rounded-xl glass-button text-xs font-bold text-white flex items-center justify-center gap-2 shadow-lg"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Web App Blueprint</span>
-        </button>
+        <div className="h-px bg-[var(--border-color)]" />
 
-        <div className="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/20 text-[11px] text-slate-300 space-y-1">
-          <div className="flex items-center gap-1.5 font-semibold text-indigo-300">
-            <Zap className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-            <span>Digoff Multi-App Portal</span>
+        {/* Developer & Creator Section */}
+        <div className="space-y-1">
+          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+            Creator Hub
           </div>
-          <p className="text-[10px] text-slate-400 leading-tight">
-            Configured for Grade 10 Abidarman & Father's digital office deployment.
-          </p>
+          {creatorNav.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => onTabChange(item.id as NavTab)}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
+                  isActive
+                    ? 'bg-orange-500 text-white shadow-sm font-semibold'
+                    : item.highlight
+                    ? 'text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 border border-orange-500/30'
+                    : 'text-[var(--text-primary)] hover:bg-[var(--hover-orange)]'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : item.highlight ? 'text-orange-500' : 'text-stone-500 dark:text-stone-400'}`} />
+                  <span>{item.label}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="h-px bg-[var(--border-color)]" />
+
+        {/* Account & Policies Section */}
+        <div className="space-y-1">
+          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+            System & Policies
+          </div>
+          {userNav.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => onTabChange(item.id as NavTab)}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
+                  isActive
+                    ? 'bg-orange-500 text-white shadow-sm font-semibold'
+                    : 'text-[var(--text-primary)] hover:bg-[var(--hover-orange)]'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-stone-500 dark:text-stone-400'}`} />
+                  <span>{item.label}</span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      {/* Unobtrusive Sidebar Ad Unit */}
+      <AdUnit placement="sidebar" adConfig={adConfig} />
     </aside>
   );
 };

@@ -1,366 +1,473 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect } from 'react';
 import {
-  UserAccount,
-  AppItem,
-  DeploymentLog,
-  SharedTask,
-  AppCategory,
-  DeploymentPlatform
+  Game,
+  GameCategory,
+  GameComment,
+  UserProfile,
+  AdConfig
 } from './types';
 import {
-  INITIAL_USERS,
-  INITIAL_APPS,
-  INITIAL_LOGS,
-  INITIAL_SHARED_TASKS
+  INITIAL_GAMES,
+  INITIAL_COMMENTS,
+  INITIAL_USER
 } from './data/initialData';
 
 import { Header } from './components/Header';
-import { Sidebar, TabType } from './components/Sidebar';
-import { AppCard } from './components/AppCard';
-import { AppPreviewModal } from './components/AppPreviewModal';
-import { NewAppModal } from './components/NewAppModal';
-import { LoginModal } from './components/LoginModal';
-import { AiAssistantDrawer } from './components/AiAssistantDrawer';
-import { DigoffCenter } from './components/DigoffCenter';
-import { Grade10Hub } from './components/Grade10Hub';
-import { AnalyticsView } from './components/AnalyticsView';
-import { DeploymentLogsView } from './components/DeploymentLogsView';
+import { Sidebar, NavTab } from './components/Sidebar';
+import { GameCard } from './components/GameCard';
+import { GameView } from './components/GameView';
+import { UploadModal } from './components/UploadModal';
+import { Dashboard } from './components/Dashboard';
+import { LegalView } from './components/LegalView';
+import { AchievementsModal } from './components/AchievementsModal';
+import { AdUnit } from './components/AdUnit';
 
 import {
-  LayoutGrid,
-  Filter,
+  Flame,
   Sparkles,
-  Zap,
-  Plus,
+  Gamepad2,
+  Star,
+  Trophy,
+  Users,
+  Play,
   ShieldCheck,
-  Briefcase,
-  GraduationCap,
-  Layers,
-  Search,
-  Globe,
-  Star
+  ArrowRight,
+  Heart,
+  Upload,
+  Lock,
+  Globe
 } from 'lucide-react';
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState<UserAccount>(INITIAL_USERS[0]);
-  const [users] = useState<UserAccount[]>(INITIAL_USERS);
-  const [apps, setApps] = useState<AppItem[]>(INITIAL_APPS);
-  const [logs, setLogs] = useState<DeploymentLog[]>(INITIAL_LOGS);
-  const [tasks, setTasks] = useState<SharedTask[]>(INITIAL_SHARED_TASKS);
+  const [games, setGames] = useState<Game[]>(INITIAL_GAMES);
+  const [comments, setComments] = useState<GameComment[]>(INITIAL_COMMENTS);
+  const [currentUser, setCurrentUser] = useState<UserProfile>(INITIAL_USER);
+  const [activeNavTab, setActiveNavTab] = useState<NavTab>('home');
+  const [selectedGame, setSelectedGame] = useState<Game | null>(null);
 
-  const [activeTab, setActiveTab] = useState<TabType>('apps');
+  // Filters
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [selectedPlatform, setSelectedPlatform] = useState<string>('All');
 
-  // Modals state
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const [isNewAppModalOpen, setIsNewAppModalOpen] = useState(false);
-  const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
-  const [previewingApp, setPreviewingApp] = useState<AppItem | null>(null);
+  // Theme & Modals State
+  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
 
-  // Filter Apps
-  const filteredApps = apps.filter((app) => {
-    const matchesSearch =
-      app.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      app.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      app.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
-
-    const matchesCategory =
-      selectedCategory === 'All' || app.category === selectedCategory;
-
-    const matchesPlatform =
-      selectedPlatform === 'All' || app.platform === selectedPlatform;
-
-    // Guest users cannot see private digoff apps unless logged in as Father/Abidarman
-    const isVisibleToUser =
-      !app.isPrivate || currentUser.role === 'admin' || currentUser.role === 'father';
-
-    return matchesSearch && matchesCategory && matchesPlatform && isVisibleToUser;
+  // AdSense Config State
+  const [adConfig, setAdConfig] = useState<AdConfig>({
+    enabled: true,
+    pubId: 'ca-pub-9847102938471029',
+    slotSidebar: '1234567890',
+    slotBetweenLists: '0987654321',
+    slotBelowDesc: '1122334455',
+    slotFooter: '5544332211',
+    showDemoPlaceholders: true,
   });
 
-  const handleAddApp = (newApp: Omit<AppItem, 'id' | 'launches' | 'rating' | 'lastUpdated'>) => {
-    const createdApp: AppItem = {
-      ...newApp,
-      id: `app-${Date.now()}`,
-      launches: 1,
-      rating: 5.0,
-      lastUpdated: 'Just now',
-    };
+  // Apply Theme class on root HTML element
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
 
-    setApps((prev) => [createdApp, ...prev]);
-
-    // Add deployment log
-    const newLog: DeploymentLog = {
-      id: `log-${Date.now()}`,
-      appId: createdApp.id,
-      appTitle: createdApp.title,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      status: 'Success',
-      environment: 'Production',
-      deployedBy: currentUser.name,
-      notes: `Registered and launched ${createdApp.title} on ${createdApp.platform}`,
-      commitHash: Math.random().toString(16).substring(2, 9),
-      platform: createdApp.platform,
-    };
-
-    setLogs((prev) => [newLog, ...prev]);
+  // Toggle Favorites
+  const handleToggleFavorite = (gameId: string) => {
+    setCurrentUser((prev) => {
+      const exists = prev.favorites.includes(gameId);
+      const newFavs = exists
+        ? prev.favorites.filter((id) => id !== gameId)
+        : [...prev.favorites, gameId];
+      return { ...prev, favorites: newFavs };
+    });
   };
 
-  const handleDeleteApp = (id: string) => {
-    setApps((prev) => prev.filter((a) => a.id !== id));
-  };
+  // Add Comment
+  const handleAddComment = (gameId: string, text: string, rating: number) => {
+    const newComment: GameComment = {
+      id: `comment-${Date.now()}`,
+      gameId,
+      authorName: currentUser.name,
+      authorAvatar: currentUser.avatar,
+      isVerifiedDev: currentUser.isVerifiedDev,
+      text,
+      rating,
+      timestamp: 'Just now',
+      likesCount: 0,
+    };
+    setComments((prev) => [newComment, ...prev]);
 
-  const handleToggleStatus = (id: string) => {
-    setApps((prev) =>
-      prev.map((a) => {
-        if (a.id === id) {
-          const nextStatus = a.status === 'live' ? 'staging' : 'live';
-          return { ...a, status: nextStatus };
+    // Update game rating
+    setGames((prev) =>
+      prev.map((g) => {
+        if (g.id === gameId) {
+          const newRatingCount = g.ratingCount + 1;
+          const newRating = (g.rating * g.ratingCount + rating) / newRatingCount;
+          return { ...g, rating: parseFloat(newRating.toFixed(1)), ratingCount: newRatingCount };
         }
-        return a;
+        return g;
       })
     );
   };
 
-  const handleLaunchApp = (app: AppItem) => {
-    // Increment launches count
-    setApps((prev) =>
-      prev.map((a) => (a.id === app.id ? { ...a, launches: a.launches + 1 } : a))
-    );
-    window.open(app.url, '_blank');
+  // Add Uploaded Game
+  const handleUploadSuccess = (newGame: Game) => {
+    setGames((prev) => [newGame, ...prev]);
+    setSelectedGame(newGame);
+    setActiveNavTab('home');
   };
 
-  const handleAddTask = (task: Omit<SharedTask, 'id'>) => {
-    const newTask: SharedTask = {
-      ...task,
-      id: `task-${Date.now()}`,
-    };
-    setTasks((prev) => [newTask, ...prev]);
-  };
+  // Filter games based on search and category
+  const filteredGames = games.filter((game) => {
+    const matchesSearch =
+      game.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      game.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      game.authorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      game.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
 
-  const handleToggleTaskStatus = (taskId: string) => {
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id === taskId) {
-          return {
-            ...t,
-            status: t.status === 'completed' ? 'pending' : 'completed',
-          };
-        }
-        return t;
-      })
-    );
-  };
+    const matchesCategory =
+      selectedCategory === 'All' || game.category === selectedCategory;
+
+    if (activeNavTab === 'trending') return matchesSearch && matchesCategory && game.isTrending;
+    if (activeNavTab === 'featured') return matchesSearch && matchesCategory && game.isFeatured;
+    if (activeNavTab === 'top_rated') return matchesSearch && matchesCategory && game.rating >= 4.7;
+    if (activeNavTab === 'favorites')
+      return matchesSearch && matchesCategory && currentUser.favorites.includes(game.id);
+
+    return matchesSearch && matchesCategory;
+  });
+
+  const featuredGame = games.find((g) => g.isFeatured) || games[0];
+  const categoriesList: GameCategory[] = [
+    'Action',
+    'Adventure',
+    'Sandbox',
+    'Horror',
+    'Puzzle',
+    'Platformer',
+    'Racing',
+    'Arcade',
+    '3D & Voxel',
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
-      {/* Background Mesh Gradient & Glowing Flares */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-indigo-600/15 rounded-full blur-[140px] animate-glow" />
-        <div className="absolute bottom-1/3 right-10 w-[450px] h-[450px] bg-purple-600/15 rounded-full blur-[140px] animate-glow" />
-        <div className="absolute top-2/3 left-10 w-[350px] h-[350px] bg-pink-600/10 rounded-full blur-[120px]" />
-      </div>
+    <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)] font-sans antialiased selection:bg-orange-500 selection:text-white transition-colors duration-200">
+      {/* Top Navbar */}
+      <Header
+        games={games}
+        currentUser={currentUser}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSelectGame={(g) => setSelectedGame(g)}
+        onOpenUpload={() => setIsUploadModalOpen(true)}
+        onOpenProfile={() => setActiveNavTab('profile')}
+        onOpenAchievements={() => setIsAchievementsOpen(true)}
+        isDarkMode={isDarkMode}
+        onToggleTheme={() => setIsDarkMode(!isDarkMode)}
+      />
 
-      <div className="relative z-10 flex flex-col min-h-screen">
-        {/* Header */}
-        <Header
-          currentUser={currentUser}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onOpenNewAppModal={() => setIsNewAppModalOpen(true)}
-          onOpenLoginModal={() => setIsLoginModalOpen(true)}
-          onToggleAiDrawer={() => setIsAiDrawerOpen(!isAiDrawerOpen)}
-          liveAppsCount={apps.filter((a) => a.status === 'live').length}
+      {/* Main Container Layout */}
+      <div className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col md:flex-row gap-6">
+        {/* Navigation Sidebar */}
+        <Sidebar
+          activeTab={activeNavTab}
+          onTabChange={(tab) => {
+            if (tab === 'upload') {
+              setIsUploadModalOpen(true);
+            } else {
+              setActiveNavTab(tab);
+              setSelectedGame(null);
+            }
+          }}
+          favoritesCount={currentUser.favorites.length}
+          adConfig={adConfig}
         />
 
-        {/* Main Body */}
-        <div className="flex-1 flex flex-col md:flex-row max-w-7xl w-full mx-auto p-4 md:p-6 gap-6">
-          {/* Sidebar */}
-          <Sidebar
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            currentUser={currentUser}
-            onOpenNewAppModal={() => setIsNewAppModalOpen(true)}
-            totalAppsCount={apps.length}
-          />
-
-          {/* Main Content Pane */}
-          <main className="flex-1 min-w-0 space-y-6">
-            {activeTab === 'apps' && (
-              <div className="space-y-6">
-                {/* Hero Banner */}
-                <div className="relative p-6 md:p-8 rounded-3xl glass-panel border border-white/20 overflow-hidden shadow-2xl">
-                  <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-                  <div className="relative z-10 space-y-3">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">
-                      <Zap className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Glassmorphism Multi-App Workspace</span>
-                    </div>
-                    <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-100 to-indigo-300 bg-clip-text text-transparent">
-                      Abidarman Web Applications Portal
+        {/* Content Pane */}
+        <main className="flex-1 min-w-0 space-y-6">
+          {/* If a game is actively selected, render GameView */}
+          {selectedGame ? (
+            <GameView
+              game={selectedGame}
+              comments={comments}
+              currentUser={currentUser}
+              isFavorite={currentUser.favorites.includes(selectedGame.id)}
+              onToggleFavorite={handleToggleFavorite}
+              onAddComment={handleAddComment}
+              onBack={() => setSelectedGame(null)}
+              adConfig={adConfig}
+            />
+          ) : activeNavTab === 'legal' ? (
+            <LegalView />
+          ) : activeNavTab === 'dashboard' ? (
+            <Dashboard
+              games={games}
+              comments={comments}
+              currentUser={currentUser}
+              onSelectGame={(g) => setSelectedGame(g)}
+              adConfig={adConfig}
+              onUpdateAdConfig={setAdConfig}
+            />
+          ) : activeNavTab === 'profile' ? (
+            <div className="space-y-6 text-xs text-[var(--text-primary)]">
+              {/* Profile Card */}
+              <div className="mp-card p-6 space-y-4">
+                <div className="flex items-center gap-4">
+                  <img
+                    src={currentUser.avatar}
+                    alt={currentUser.name}
+                    className="w-16 h-16 rounded-2xl object-cover border-2 border-orange-500"
+                  />
+                  <div>
+                    <h2 className="text-xl font-bold flex items-center gap-2">
+                      <span>{currentUser.name}</span>
+                      {currentUser.isVerifiedDev && (
+                        <ShieldCheck className="w-4 h-4 text-emerald-500" title="Verified Dev" />
+                      )}
                     </h2>
-                    <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-                      Deploy, organize, launch, and test multiple web applications built for Grade 10 STEM, high school projects, and my father's digital office ("digoff").
+                    <p className="text-stone-400 text-xs">{currentUser.email}</p>
+                    <p className="text-stone-500 mt-1">{currentUser.bio}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-[var(--border-color)] text-center">
+                  <div className="p-3 rounded-xl bg-stone-100 dark:bg-stone-800">
+                    <span className="text-lg font-bold text-orange-500">
+                      {currentUser.uploadedGamesCount}
+                    </span>
+                    <span className="block text-[10px] text-stone-400 font-medium">Uploaded Games</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-stone-100 dark:bg-stone-800">
+                    <span className="text-lg font-bold text-emerald-500">
+                      {currentUser.totalPlaysCount.toLocaleString()}
+                    </span>
+                    <span className="block text-[10px] text-stone-400 font-medium">Total Plays</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-stone-100 dark:bg-stone-800">
+                    <span className="text-lg font-bold text-amber-500">
+                      {currentUser.favorites.length}
+                    </span>
+                    <span className="block text-[10px] text-stone-400 font-medium">Favorite Games</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Default Home & Library View */
+            <div className="space-y-8">
+              {/* Large Featured Game Hero Banner (Home only) */}
+              {activeNavTab === 'home' && !searchQuery && featuredGame && (
+                <div className="relative rounded-2xl overflow-hidden mp-card border-stone-200/80 dark:border-stone-800 shadow-xl group cursor-pointer"
+                     onClick={() => setSelectedGame(featuredGame)}>
+                  <img
+                    src={featuredGame.coverUrl}
+                    alt={featuredGame.title}
+                    className="w-full h-80 sm:h-96 object-cover group-hover:scale-102 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-transparent p-6 sm:p-8 flex flex-col justify-end text-white space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-orange-500 text-white">
+                        ★ Featured Flagship Game
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-900/80 backdrop-blur-md border border-white/20">
+                        {featuredGame.category}
+                      </span>
+                    </div>
+
+                    <h1 className="text-2xl sm:text-4xl font-black tracking-tight drop-shadow-md">
+                      {featuredGame.title}
+                    </h1>
+
+                    <p className="text-xs text-stone-300 max-w-2xl line-clamp-2 leading-relaxed">
+                      {featuredGame.description}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <div className="pt-2 flex items-center gap-4">
                       <button
-                        onClick={() => setIsNewAppModalOpen(true)}
-                        className="px-4 py-2.5 rounded-xl glass-button text-xs font-bold text-white flex items-center gap-2 shadow-lg"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedGame(featuredGame);
+                        }}
+                        className="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-lg inline-flex items-center gap-2 transform hover:scale-105 transition-all"
                       >
-                        <Plus className="w-4 h-4" />
-                        <span>Deploy New App</span>
-                      </button>
-                      <button
-                        onClick={() => setActiveTab('ai_studio')}
-                        className="px-4 py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-xs font-semibold text-purple-200 flex items-center gap-2 transition-all"
-                      >
-                        <Sparkles className="w-4 h-4 text-purple-400" />
-                        <span>Gemini App Architect</span>
+                        <Play className="w-4 h-4 fill-current" />
+                        <span>Play Now</span>
+                        <ArrowRight className="w-4 h-4 ml-1" />
                       </button>
                     </div>
                   </div>
                 </div>
+              )}
 
-                {/* Filters Row */}
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl glass-panel border border-white/10 text-xs">
-                  <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto no-scrollbar">
-                    <span className="text-slate-400 font-semibold uppercase tracking-wider text-[10px] shrink-0 mr-1">
-                      Categories:
-                    </span>
-                    {['All', 'School & STEM', "Father's Digoff", 'AI & Innovation', 'Utilities & Tools', 'Games & Interactive'].map((cat) => (
-                      <button
-                        key={cat}
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`px-3 py-1.5 rounded-xl font-medium shrink-0 transition-all ${
-                          selectedCategory === cat
-                            ? 'bg-indigo-600/40 text-white border border-indigo-400/60 shadow-sm'
-                            : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-transparent'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                    <Filter className="w-3.5 h-3.5 text-slate-400" />
-                    <select
-                      value={selectedPlatform}
-                      onChange={(e) => setSelectedPlatform(e.target.value)}
-                      className="px-3 py-1.5 rounded-xl glass-input bg-slate-900 border border-white/15 text-slate-200 text-xs"
-                    >
-                      <option value="All">All Platforms</option>
-                      <option value="Cloud Run">Cloud Run</option>
-                      <option value="Vercel">Vercel</option>
-                      <option value="Netlify">Netlify</option>
-                      <option value="AI Studio">AI Studio</option>
-                      <option value="GitHub Pages">GitHub Pages</option>
-                    </select>
-                  </div>
+              {/* Categories Filter Pills */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-sm text-[var(--text-primary)] flex items-center gap-2">
+                    <Gamepad2 className="w-4 h-4 text-orange-500" />
+                    Categories
+                  </h3>
                 </div>
 
-                {/* Web Apps Cards Grid */}
-                {filteredApps.length === 0 ? (
-                  <div className="p-12 text-center rounded-3xl glass-panel border border-white/10 space-y-3">
-                    <Search className="w-10 h-10 text-slate-500 mx-auto" />
-                    <h3 className="text-base font-bold text-white">No applications match your filter</h3>
-                    <p className="text-xs text-slate-400">Try adjusting your category search or deploy a new web app blueprint.</p>
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
+                  <button
+                    onClick={() => setSelectedCategory('All')}
+                    className={`px-3.5 py-1.5 rounded-xl font-semibold shrink-0 transition-all ${
+                      selectedCategory === 'All'
+                        ? 'bg-orange-500 text-white shadow-sm'
+                        : 'bg-[var(--bg-surface)] border border-[var(--border-color)] hover:bg-[var(--hover-orange)]'
+                    }`}
+                  >
+                    All Games ({games.length})
+                  </button>
+
+                  {categoriesList.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`px-3.5 py-1.5 rounded-xl font-medium shrink-0 transition-all ${
+                        selectedCategory === cat
+                          ? 'bg-orange-500 text-white font-semibold shadow-sm'
+                          : 'bg-[var(--bg-surface)] border border-[var(--border-color)] hover:bg-[var(--hover-orange)] text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Games Grid */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-base text-[var(--text-primary)] flex items-center gap-2">
+                    {activeNavTab === 'trending' ? (
+                      <Flame className="w-5 h-5 text-orange-500" />
+                    ) : activeNavTab === 'new' ? (
+                      <Sparkles className="w-5 h-5 text-amber-500" />
+                    ) : activeNavTab === 'top_rated' ? (
+                      <Trophy className="w-5 h-5 text-amber-500" />
+                    ) : (
+                      <Gamepad2 className="w-5 h-5 text-orange-500" />
+                    )}
+                    <span className="capitalize">{activeNavTab.replace('_', ' ')} Games</span>
+                  </h3>
+                </div>
+
+                {filteredGames.length === 0 ? (
+                  <div className="p-12 text-center rounded-2xl mp-card space-y-3">
+                    <Gamepad2 className="w-10 h-10 text-stone-400 mx-auto" />
+                    <div className="font-bold text-sm">No games found in this selection</div>
+                    <p className="text-xs text-stone-400">
+                      Try resetting your search query or category filter.
+                    </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {filteredApps.map((app) => (
-                      <AppCard
-                        key={app.id}
-                        app={app}
-                        currentUser={currentUser}
-                        onPreview={setPreviewingApp}
-                        onDelete={handleDeleteApp}
-                        onToggleStatus={handleToggleStatus}
-                        onLaunch={handleLaunchApp}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {filteredGames.map((game) => (
+                      <GameCard
+                        key={game.id}
+                        game={game}
+                        isFavorite={currentUser.favorites.includes(game.id)}
+                        onToggleFavorite={(e, id) => handleToggleFavorite(id)}
+                        onSelectGame={(g) => setSelectedGame(g)}
                       />
                     ))}
                   </div>
                 )}
               </div>
-            )}
 
-            {activeTab === 'digoff' && (
-              <DigoffCenter
-                currentUser={currentUser}
-                apps={apps}
-                tasks={tasks}
-                onAddTask={handleAddTask}
-                onToggleTaskStatus={handleToggleTaskStatus}
-                onPreviewApp={setPreviewingApp}
-              />
-            )}
+              {/* Unobtrusive Ad Banner Between Lists */}
+              <AdUnit placement="between_lists" adConfig={adConfig} />
 
-            {activeTab === 'grade10' && (
-              <Grade10Hub
-                apps={apps}
-                onPreviewApp={setPreviewingApp}
-                onLaunchExternal={handleLaunchApp}
-              />
-            )}
+              {/* Top Verified Developers Grid */}
+              <div className="space-y-3 pt-4 border-t border-[var(--border-color)]">
+                <h3 className="font-bold text-sm text-[var(--text-primary)] flex items-center gap-2">
+                  <Users className="w-4 h-4 text-orange-500" />
+                  Top Verified Developers
+                </h3>
 
-            {activeTab === 'ai_studio' && (
-              <div className="space-y-6 text-white">
-                <div className="p-6 md:p-8 rounded-3xl glass-panel border border-white/20 shadow-2xl space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-300 text-xs font-semibold">
-                    <Sparkles className="w-4 h-4 text-purple-400" />
-                    <span>Gemini AI Architect Studio</span>
-                  </div>
-                  <h2 className="text-2xl font-bold">App Blueprint Engine & Code Generator</h2>
-                  <p className="text-xs text-slate-300">
-                    Type any web app concept for Grade 10 school projects or father's digital office. Gemini will auto-generate tech specifications and add it directly to your launcher!
-                  </p>
-
-                  <button
-                    onClick={() => setIsNewAppModalOpen(true)}
-                    className="px-5 py-3 rounded-xl glass-button text-xs font-bold text-white inline-flex items-center gap-2 shadow-xl"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Launch AI Blueprint Generator Modal</span>
-                  </button>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  {games.map((g) => g.authorName).filter((v, i, a) => a.indexOf(v) === i).map((devName, i) => {
+                    const devGames = games.filter((g) => g.authorName === devName);
+                    return (
+                      <div
+                        key={i}
+                        className="mp-card p-3.5 flex items-center gap-3 rounded-xl hover:border-orange-500 transition-all cursor-pointer"
+                      >
+                        <img
+                          src={devGames[0]?.authorAvatar || currentUser.avatar}
+                          alt={devName}
+                          className="w-10 h-10 rounded-xl object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-[var(--text-primary)] truncate flex items-center gap-1">
+                            <span>{devName}</span>
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          </div>
+                          <div className="text-[11px] text-stone-400">
+                            {devGames.length} Published Games
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            )}
-
-            {activeTab === 'analytics' && <AnalyticsView apps={apps} />}
-
-            {activeTab === 'logs' && <DeploymentLogsView logs={logs} />}
-          </main>
-        </div>
+            </div>
+          )}
+        </main>
       </div>
 
-      {/* Modals & Slide-outs */}
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        users={users}
+      {/* Unobtrusive Footer & Policy Links */}
+      <footer className="w-full bg-[var(--bg-surface)] border-t border-[var(--border-color)] py-8 mt-12 text-xs text-stone-500">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+          <AdUnit placement="footer" adConfig={adConfig} />
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-[var(--border-color)]">
+            <div className="flex items-center gap-2 font-bold text-[var(--text-primary)]">
+              <span>MegaPlay Browser Gaming Platform</span>
+            </div>
+
+            <div className="flex items-center gap-4 flex-wrap justify-center text-[11px]">
+              <button onClick={() => { setActiveNavTab('legal'); setSelectedGame(null); }} className="hover:text-orange-500">
+                Privacy Policy
+              </button>
+              <button onClick={() => { setActiveNavTab('legal'); setSelectedGame(null); }} className="hover:text-orange-500">
+                Terms of Service
+              </button>
+              <button onClick={() => { setActiveNavTab('legal'); setSelectedGame(null); }} className="hover:text-orange-500">
+                Cookie Policy
+              </button>
+              <button onClick={() => { setActiveNavTab('legal'); setSelectedGame(null); }} className="hover:text-orange-500">
+                DMCA / Copyright
+              </button>
+              <button onClick={() => { setActiveNavTab('legal'); setSelectedGame(null); }} className="hover:text-orange-500">
+                Developer Agreement
+              </button>
+            </div>
+
+            <div className="text-[10px] text-stone-400">
+              © 2026 MegaPlay. All web games run inside isolated sandboxes.
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Modals */}
+      <UploadModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
         currentUser={currentUser}
-        onSelectUser={setCurrentUser}
-        onClose={() => setIsLoginModalOpen(false)}
+        onUploadSuccess={handleUploadSuccess}
       />
 
-      <NewAppModal
-        isOpen={isNewAppModalOpen}
-        onClose={() => setIsNewAppModalOpen(false)}
-        onAddApp={handleAddApp}
-      />
-
-      <AppPreviewModal
-        app={previewingApp}
-        onClose={() => setPreviewingApp(null)}
-        onLaunchExternal={handleLaunchApp}
-      />
-
-      <AiAssistantDrawer
-        isOpen={isAiDrawerOpen}
-        onClose={() => setIsAiDrawerOpen(false)}
-        currentUser={currentUser}
+      <AchievementsModal
+        isOpen={isAchievementsOpen}
+        onClose={() => setIsAchievementsOpen(false)}
+        achievements={currentUser.achievements}
       />
     </div>
   );

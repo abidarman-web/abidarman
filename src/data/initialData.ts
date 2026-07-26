@@ -1,325 +1,359 @@
-import { AppItem, UserAccount, DeploymentLog, SharedTask, ActivityFeedItem } from '../types';
+import { Game, GameComment, Achievement, UserProfile, LegalDocument } from '../types';
 
-export const INITIAL_USERS: UserAccount[] = [
+export const INITIAL_GAMES: Game[] = [
   {
-    id: 'abidarman',
-    name: 'Abidarman',
-    role: 'admin',
-    email: 'abidarman.g@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
-    title: 'Grade 10 STEM Creator & Developer',
-    pinCode: '1010',
-    bio: 'Grade 10 High Schooler passionate about coding full-stack apps, AI tools, and STEM solvers. Hub Administrator.',
-  },
-  {
-    id: 'father',
-    name: "Abidarman's Father",
-    role: 'father',
-    email: 'father.office@digoff.org',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80',
-    title: 'Digoff Office Supervisor & Sponsor',
-    pinCode: '2026',
-    bio: 'Digital Office ("Digoff") Administrator supervising deployed business utilities and school projects.',
-  },
-  {
-    id: 'guest',
-    name: 'School Evaluator / Guest',
-    role: 'guest',
-    email: 'guest@school-demo.edu',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=250&q=80',
-    title: 'Guest Visitor',
-    pinCode: '0000',
-    bio: 'Public demo account to explore and test Abidarman\'s published apps.',
-  }
-];
-
-export const INITIAL_APPS: AppItem[] = [
-  {
-    id: 'app-physics-sim',
-    title: 'Grade 10 Physics Motion Lab',
-    description: 'Interactive kinematics and projectile motion simulation with real-time vector graphs and gravity modifiers.',
-    category: 'School & STEM',
-    tags: ['React', 'Canvas', 'Physics Engine', 'TypeScript'],
-    url: 'https://ais-dev-fhy6qjkmprejlhnuvjvxcj-292514504862.asia-southeast1.run.app',
-    repoUrl: 'https://github.com/abidarman/physics-motion-lab',
-    status: 'live',
-    platform: 'Cloud Run',
-    iconName: 'Zap',
-    author: 'Abidarman',
-    launches: 142,
+    id: 'yourcraft-3d',
+    title: 'YourCraft — 3D Voxel World',
+    slug: 'yourcraft-3d',
+    description:
+      'An infinite procedurally generated 3D voxel world built with Three.js. Explore biomes, dig caves, collect ores, craft items, build structures, and meet animals and villagers.',
+    category: 'Sandbox',
+    tags: ['Minecraft', 'Three.js', 'Voxel', 'Sandbox', '3D', 'Crafting'],
+    coverUrl: 'https://images.unsplash.com/photo-1627856013091-fed6e4e30025?auto=format&fit=crop&w=800&q=80',
+    gameUrl: '/games/yourcraft/index.html',
+    isFeatured: true,
+    isTrending: true,
+    isTopRated: true,
+    isVerifiedDev: true,
     rating: 4.9,
-    lastUpdated: '2 hours ago',
-    isPrivate: false,
-    version: 'v2.1.0',
-    serverCostEstimate: '$0.00 / mo (Free Tier)',
-    features: ['Real-time velocity vectors', 'Custom gravity inputs (Earth, Moon, Mars)', 'CSV data export for lab reports', 'Interactive trajectory slider'],
+    ratingCount: 1420,
+    playCount: 12840,
+    favoriteCount: 3950,
+    authorName: 'MegaPlay Dev Studio',
+    authorAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80',
+    authorRole: 'developer',
+    version: 'v1.4.0',
+    controls: [
+      { key: 'W A S D', action: 'Move Player' },
+      { key: 'Space', action: 'Jump / Swim Up' },
+      { key: 'Double Space', action: 'Toggle Fly Mode (Creative)' },
+      { key: 'Shift', action: 'Sprint' },
+      { key: 'Ctrl', action: 'Sneak' },
+      { key: 'Left Click', action: 'Break Block / Mine' },
+      { key: 'Right Click', action: 'Place Block / Interact' },
+      { key: 'E', action: 'Open Inventory & Crafting' },
+      { key: '1 - 9', action: 'Select Hotbar Slot' },
+      { key: 'Esc / F3', action: 'Pause Menu / Debug Info' },
+    ],
+    sandboxVerified: true,
+    sizeMB: 2.4,
+    createdAt: '2026-07-01',
+    updatedAt: '2026-07-25',
   },
   {
-    id: 'app-digoff-invoicing',
-    title: "Father's Digoff Invoice Manager",
-    description: 'Custom digital office invoice generator for father\'s business with tax calculation, PDF export, and payment link tracking.',
-    category: "Father's Digoff",
-    tags: ['Next.js', 'Express', 'PDF Kit', 'Tailwind'],
-    url: 'https://digoff-invoice-app.vercel.app',
-    repoUrl: 'https://github.com/abidarman/digoff-invoice-generator',
-    status: 'live',
-    platform: 'Vercel',
-    iconName: 'Briefcase',
-    author: 'Abidarman & Father',
-    launches: 289,
-    rating: 5.0,
-    lastUpdated: 'Yesterday',
-    isPrivate: true,
-    version: 'v1.4.2',
-    serverCostEstimate: '$2.50 / mo',
-    features: ['Auto invoice numbering', 'Client database search', 'Multi-currency support', 'One-click PDF generate & print'],
-  },
-  {
-    id: 'app-chem-helper',
-    title: 'Smart Periodic Table & Stoichiometry AI',
-    description: 'Grade 10 Chemistry study companion with 3D electron shell visualizer, reaction balancer, and molecular weight calculator.',
-    category: 'School & STEM',
-    tags: ['React', 'Gemini AI', 'Three.js', 'Tailwind'],
-    url: 'https://chem-ai-helper.run.app',
-    repoUrl: 'https://github.com/abidarman/chem-ai-helper',
-    status: 'live',
-    platform: 'AI Studio',
-    iconName: 'Cpu',
-    author: 'Abidarman',
-    launches: 98,
-    rating: 4.8,
-    lastUpdated: '3 days ago',
-    isPrivate: false,
-    version: 'v1.0.4',
-    serverCostEstimate: '$0.00 / mo',
-    features: ['Interactive periodic element inspector', 'Reaction balance checker', 'Gemini AI chemistry tutor', 'Quiz mode for exams'],
-  },
-  {
-    id: 'app-digoff-inventory',
-    title: "Digoff Store Inventory & Stock Alerts",
-    description: 'Real-time stock inventory dashboard with low-stock SMS alerts, barcode scanning simulator, and supplier reordering.',
-    category: "Father's Digoff",
-    tags: ['Express', 'Node.js', 'Tailwind', 'Recharts'],
-    url: 'https://digoff-inventory.run.app',
-    repoUrl: 'https://github.com/abidarman/digoff-inventory',
-    status: 'staging',
-    platform: 'Cloud Run',
-    iconName: 'Database',
-    author: 'Abidarman',
-    launches: 54,
+    id: 'subway-dash-3d',
+    title: 'Subway Surfer 3D Dash',
+    slug: 'subway-dash-3d',
+    description:
+      'High-speed 3D infinite runner on city subway tracks! Dodge incoming trains, slide under barriers, collect shiny gold coins, and climb the highscore leaderboard.',
+    category: 'Arcade',
+    tags: ['Subway Surfers', 'Runner', '3D', 'Arcade', 'Action'],
+    coverUrl: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=80',
+    gameUrl: '/games/subway-runner/index.html',
+    isFeatured: true,
+    isTrending: true,
+    isTopRated: false,
+    isVerifiedDev: true,
     rating: 4.7,
-    lastUpdated: '4 days ago',
-    isPrivate: true,
-    version: 'v0.9.0-beta',
-    serverCostEstimate: '$1.20 / mo',
-    features: ['Stock level gauge visuals', 'Automated purchase orders', 'Multi-warehouse view', 'Supplier contact manager'],
+    ratingCount: 890,
+    playCount: 9420,
+    favoriteCount: 2100,
+    authorName: 'Alex Speedster',
+    authorAvatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=120&q=80',
+    authorRole: 'developer',
+    version: 'v2.1.0',
+    controls: [
+      { key: 'A / D or ← / →', action: 'Switch Lanes' },
+      { key: 'W or Space / ↑', action: 'Jump Over Obstacles' },
+    ],
+    sandboxVerified: true,
+    sizeMB: 1.8,
+    createdAt: '2026-07-10',
+    updatedAt: '2026-07-24',
   },
   {
-    id: 'app-math-trig',
-    title: 'Grade 10 Geometry & Trig Step-Solver',
-    description: 'Visual triangle solver with Sine & Cosine law step-by-step proofs, unit circle animations, and angle angle side solver.',
-    category: 'School & STEM',
-    tags: ['React', 'SVG Math', 'TypeScript'],
-    url: 'https://grade10-trig-solver.netlify.app',
-    repoUrl: 'https://github.com/abidarman/trig-step-solver',
-    status: 'live',
-    platform: 'Netlify',
-    iconName: 'Calculator',
-    author: 'Abidarman',
-    launches: 175,
-    rating: 4.9,
-    lastUpdated: '1 week ago',
-    isPrivate: false,
-    version: 'v1.2.0',
-    serverCostEstimate: '$0.00 / mo',
-    features: ['Dynamic SVG triangle renderer', 'Step-by-step formula breakdown', 'Rad to Degree toggle', 'Grade 10 curriculum mode'],
+    id: 'voxel-obby-world',
+    title: 'Robloxia Voxel Obby',
+    slug: 'voxel-obby-world',
+    description:
+      'Precision 3D platforming obby inspired by Roblox! Jump across floating voxel islands, avoid lava pits, and conquer all 5 obstacle tower stages.',
+    category: 'Platformer',
+    tags: ['Roblox', 'Obby', '3D', 'Platformer', 'Parkour'],
+    coverUrl: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
+    gameUrl: '/games/roblox-obby/index.html',
+    isFeatured: false,
+    isTrending: true,
+    isTopRated: true,
+    isVerifiedDev: false,
+    rating: 4.8,
+    ratingCount: 650,
+    playCount: 5200,
+    favoriteCount: 1430,
+    authorName: 'VoxelCraft Studio',
+    authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
+    authorRole: 'developer',
+    version: 'v1.0.2',
+    controls: [
+      { key: 'W A S D', action: 'Move Character' },
+      { key: 'Space', action: 'Jump' },
+    ],
+    sandboxVerified: true,
+    sizeMB: 1.2,
+    createdAt: '2026-07-15',
+    updatedAt: '2026-07-20',
   },
   {
-    id: 'app-essay-ai',
-    title: 'Neural Grade 10 Essay & Citation Partner',
-    description: 'AI writing assistant tuned for high school essays with MLA/APA citation auto-generator and paragraph logic checker.',
-    category: 'AI & Innovation',
-    tags: ['Gemini 3.6', 'Express', 'React', 'Motion'],
-    url: 'https://essay-partner-ai.run.app',
-    repoUrl: 'https://github.com/abidarman/essay-partner-ai',
-    status: 'live',
-    platform: 'AI Studio',
-    iconName: 'Sparkles',
-    author: 'Abidarman',
-    launches: 210,
-    rating: 5.0,
-    lastUpdated: '5 days ago',
-    isPrivate: false,
-    version: 'v2.0.1',
-    serverCostEstimate: '$0.00 / mo',
-    features: ['Thesis statement refiner', 'Grammar and style enhancer', 'Instant MLA/APA citations', 'AI feedback summary'],
-  },
-  {
-    id: 'app-digoff-tasker',
-    title: "Digoff Shared Task & Meeting Calendar",
-    description: 'Collaborative task planner for father\'s team and Abidarman\'s school schedule with glassmorphism kanban boards.',
-    category: "Father's Digoff",
-    tags: ['React', 'Tailwind', 'LocalStorage', 'Motion'],
-    url: 'https://digoff-tasker.vercel.app',
-    repoUrl: 'https://github.com/abidarman/digoff-tasker',
-    status: 'live',
-    platform: 'Vercel',
-    iconName: 'Calendar',
-    author: 'Father & Abidarman',
-    launches: 312,
-    rating: 4.9,
-    lastUpdated: '12 hours ago',
-    isPrivate: true,
-    version: 'v1.5.0',
-    serverCostEstimate: '$0.00 / mo',
-    features: ['Kanban drag-and-drop', 'Father-Son sync notes', 'Color coded priority tags', 'Deadline reminder badges'],
-  },
-  {
-    id: 'app-game-codebreaker',
-    title: 'Grade 10 Logic Codebreaker Game',
-    description: 'Fun retro-cyberpunk cryptography puzzle game teaching Grade 10 students binary, hexadecimal, and cipher cracking.',
-    category: 'Games & Interactive',
-    tags: ['React', 'Canvas', 'Web Audio API'],
-    url: 'https://codebreaker-game.github.io',
-    repoUrl: 'https://github.com/abidarman/codebreaker-logic-game',
-    status: 'live',
-    platform: 'GitHub Pages',
-    iconName: 'Gamepad2',
-    author: 'Abidarman',
-    launches: 88,
+    id: 'neon-space-arena',
+    title: 'Neon Cyber Starfighter',
+    slug: 'neon-space-arena',
+    description:
+      'Retro arcade space shooter featuring synthwave aesthetics, laser cannons, power-ups, and intense alien boss battles.',
+    category: 'Action',
+    tags: ['Space', 'Shooter', 'Retro', 'Arcade', 'Action'],
+    coverUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
+    gameUrl: '/games/subway-runner/index.html', // playable fallbacks
+    isFeatured: false,
+    isTrending: false,
+    isTopRated: true,
+    isVerifiedDev: true,
     rating: 4.6,
-    lastUpdated: '2 weeks ago',
-    isPrivate: false,
+    ratingCount: 420,
+    playCount: 3100,
+    favoriteCount: 890,
+    authorName: 'RetroPulse',
+    authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80',
+    authorRole: 'developer',
     version: 'v1.1.0',
-    serverCostEstimate: '$0.00 / mo',
-    features: ['Sound effect synthesis', 'Leaderboard high scores', '3 difficulty levels', 'Cipher educational popups'],
-  }
-];
-
-export const INITIAL_LOGS: DeploymentLog[] = [
-  {
-    id: 'log-101',
-    appId: 'app-physics-sim',
-    appTitle: 'Grade 10 Physics Motion Lab',
-    timestamp: '2026-07-26 01:45 AM',
-    status: 'Success',
-    environment: 'Production',
-    deployedBy: 'Abidarman',
-    notes: 'Updated vector arrow rendering and added gravity preset buttons.',
-    commitHash: 'a8f192c',
-    platform: 'Cloud Run',
-  },
-  {
-    id: 'log-102',
-    appId: 'app-digoff-invoicing',
-    appTitle: "Father's Digoff Invoice Manager",
-    timestamp: '2026-07-25 08:30 PM',
-    status: 'Success',
-    environment: 'Production',
-    deployedBy: 'Abidarman',
-    notes: 'Added father\'s custom business logo to PDF template header.',
-    commitHash: 'c94e012',
-    platform: 'Vercel',
-  },
-  {
-    id: 'log-103',
-    appId: 'app-digoff-inventory',
-    appTitle: 'Digoff Store Inventory & Stock Alerts',
-    timestamp: '2026-07-25 02:15 PM',
-    status: 'Building',
-    environment: 'Staging',
-    deployedBy: 'Abidarman',
-    notes: 'Testing barcode camera integration for inventory audit.',
-    commitHash: 'f01a38d',
-    platform: 'Cloud Run',
-  },
-  {
-    id: 'log-104',
-    appId: 'app-essay-ai',
-    appTitle: 'Neural Grade 10 Essay & Citation Partner',
-    timestamp: '2026-07-24 11:10 AM',
-    status: 'Success',
-    environment: 'Production',
-    deployedBy: 'Abidarman',
-    notes: 'Upgraded Gemini model to gemini-3.6-flash for faster response.',
-    commitHash: 'e381b99',
-    platform: 'AI Studio',
+    controls: [
+      { key: 'Mouse', action: 'Aim & Move Ship' },
+      { key: 'Click / Space', action: 'Fire Laser Cannons' },
+    ],
+    sandboxVerified: true,
+    sizeMB: 3.1,
+    createdAt: '2026-07-18',
+    updatedAt: '2026-07-22',
   },
 ];
 
-export const INITIAL_SHARED_TASKS: SharedTask[] = [
+export const INITIAL_COMMENTS: GameComment[] = [
   {
-    id: 'task-1',
-    title: 'Review Grade 10 Physics Lab Web App demo for school science fair',
-    assignedTo: 'Both',
-    status: 'in_progress',
-    category: 'School Project',
-    dueDate: '2026-07-28',
-    createdBy: 'Abidarman',
-    priority: 'High',
-  },
-  {
-    id: 'task-2',
-    title: 'Test Digoff Invoice PDF printing feature with real client sample',
-    assignedTo: 'Father',
-    status: 'pending',
-    category: 'Digoff Office',
-    dueDate: '2026-07-29',
-    createdBy: 'Father',
-    priority: 'High',
-  },
-  {
-    id: 'task-3',
-    title: 'Add SSL domain setup for Father\'s store inventory tracker',
-    assignedTo: 'Abidarman',
-    status: 'pending',
-    category: 'Deployment',
-    dueDate: '2026-07-30',
-    createdBy: 'Father',
-    priority: 'Medium',
-  },
-  {
-    id: 'task-4',
-    title: 'Publish Grade 10 Math Trig solver to school class portal',
-    assignedTo: 'Abidarman',
-    status: 'completed',
-    category: 'School Project',
-    dueDate: '2026-07-24',
-    createdBy: 'Abidarman',
-    priority: 'Medium',
-  },
-];
-
-export const INITIAL_ACTIVITIES: ActivityFeedItem[] = [
-  {
-    id: 'act-1',
-    user: 'Abidarman',
-    action: 'deployed new release v2.1.0 to Cloud Run',
-    appTitle: 'Grade 10 Physics Motion Lab',
-    timestamp: '25 minutes ago',
-    type: 'deploy',
-  },
-  {
-    id: 'act-2',
-    user: 'Father',
-    action: 'approved staging build for Digoff Invoice Manager',
-    appTitle: "Father's Digoff Invoice Manager",
+    id: 'c1',
+    gameId: 'yourcraft-3d',
+    authorName: 'CraftMaster99',
+    authorAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80',
+    isVerifiedDev: true,
+    text: 'This 3D voxel engine runs so smooth at 60fps right in the browser! The biome generation and cave systems are insane!',
+    rating: 5,
     timestamp: '2 hours ago',
-    type: 'access',
+    likesCount: 28,
   },
   {
-    id: 'act-3',
-    user: 'Abidarman',
-    action: 'used AI Blueprint Generator to draft a new Chemistry app',
-    appTitle: 'Smart Periodic Table',
-    timestamp: 'Yesterday',
-    type: 'ai',
+    id: 'c2',
+    gameId: 'yourcraft-3d',
+    authorName: 'PixelExplorer',
+    authorAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80',
+    isVerifiedDev: false,
+    text: 'Love the creative flight mode and crafting recipes! MegaPlay is definitely my favorite place for browser gaming now.',
+    rating: 5,
+    timestamp: '5 hours ago',
+    likesCount: 14,
   },
   {
-    id: 'act-4',
-    user: 'Father',
-    action: 'created a new shared task: Test PDF Printing',
-    timestamp: 'Yesterday',
-    type: 'task',
+    id: 'c3',
+    gameId: 'subway-dash-3d',
+    authorName: 'SpeedyGamer',
+    authorAvatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=120&q=80',
+    isVerifiedDev: false,
+    text: 'Super addictive subway runner! Got to score 12,450 before hitting the train. Controls feel super responsive.',
+    rating: 5,
+    timestamp: '1 day ago',
+    likesCount: 9,
+  },
+];
+
+export const INITIAL_ACHIEVEMENTS: Achievement[] = [
+  {
+    id: 'ach-1',
+    title: '100 Plays Milestone',
+    description: 'Reach 100 total plays across your uploaded games on MegaPlay.',
+    iconName: 'Play',
+    unlocked: true,
+    progress: 100,
+    maxProgress: 100,
+    badgeType: 'Plays',
+  },
+  {
+    id: 'ach-2',
+    title: '1,000 Plays Specialist',
+    description: 'Surpass 1,000 total game plays on the platform.',
+    iconName: 'Flame',
+    unlocked: true,
+    progress: 1000,
+    maxProgress: 1000,
+    badgeType: 'Plays',
+  },
+  {
+    id: 'ach-3',
+    title: '10,000 Plays Legend',
+    description: 'Achieve 10,000 total game sessions for your created games.',
+    iconName: 'Trophy',
+    unlocked: true,
+    progress: 12840,
+    maxProgress: 10000,
+    badgeType: 'Plays',
+  },
+  {
+    id: 'ach-4',
+    title: 'Top Rated Creator',
+    description: 'Maintain an average rating of 4.8 stars or higher across games.',
+    iconName: 'Star',
+    unlocked: true,
+    progress: 4.9,
+    maxProgress: 4.8,
+    badgeType: 'Rating',
+  },
+  {
+    id: 'ach-5',
+    title: 'Trending Game Developer',
+    description: 'Have a game featured in the MegaPlay Trending section.',
+    iconName: 'TrendingUp',
+    unlocked: true,
+    progress: 1,
+    maxProgress: 1,
+    badgeType: 'Trending',
+  },
+  {
+    id: 'ach-6',
+    title: 'Verified Developer Badge',
+    description: 'Pass security sandboxing checks and publish 3+ verified web games.',
+    iconName: 'ShieldCheck',
+    unlocked: true,
+    progress: 3,
+    maxProgress: 3,
+    badgeType: 'Developer',
+  },
+];
+
+export const INITIAL_USER: UserProfile = {
+  id: 'u-1',
+  name: 'MegaPlay Dev',
+  email: 'developer@megaplay.io',
+  avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80',
+  role: 'developer',
+  isVerifiedDev: true,
+  bio: 'Building lightweight, ultra-performant 3D HTML5 & Three.js browser games for MegaPlay.',
+  uploadedGamesCount: 4,
+  totalPlaysCount: 30560,
+  favorites: ['yourcraft-3d', 'subway-dash-3d'],
+  achievements: INITIAL_ACHIEVEMENTS,
+};
+
+export const LEGAL_DOCUMENTS: LegalDocument[] = [
+  {
+    id: 'privacy',
+    title: 'Privacy Policy',
+    slug: 'privacy-policy',
+    icon: 'Shield',
+    lastUpdated: 'July 26, 2026',
+    content: `### MegaPlay Privacy Policy
+
+Welcome to **MegaPlay**! Your privacy and security are paramount. This Privacy Policy explains how we collect, protect, and use data when you use our browser gaming platform.
+
+#### 1. Information We Collect
+- **Account Information:** Username, email address, avatar, and developer credentials when creating an account.
+- **Gameplay Telemetry:** Favorite games, rating feedback, achievement milestones, and game play counts.
+- **Developer Uploads:** Submitted HTML/ZIP game packages, version tags, and asset thumbnails.
+
+#### 2. Sandboxing & Security Safeguards
+All uploaded web games run inside strict HTML5 sandboxed IFrames (\`sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock"\`). Games are isolated from our primary server domain and cannot access other players' sensitive browser storage or credentials.
+
+#### 3. Advertising & Cookies
+MegaPlay displays unobtrusive advertisement units powered by Google AdSense to support our free developer platform. Cookies are used strictly for session persistence, theme preferences, and localized ad delivery without invasive tracking.`,
+  },
+  {
+    id: 'terms',
+    title: 'Terms of Service',
+    slug: 'terms-of-service',
+    icon: 'FileText',
+    lastUpdated: 'July 26, 2026',
+    content: `### MegaPlay Terms of Service
+
+By accessing or uploading games to **MegaPlay**, you agree to abide by these Terms of Service.
+
+#### 1. User Account & Developer Code
+- You are responsible for maintaining the confidentiality of your credentials.
+- Developers retain full intellectual property ownership of their uploaded HTML5 / Three.js games while granting MegaPlay a non-exclusive license to host and stream the game to global users.
+
+#### 2. Prohibited Game Content
+Uploaded games MUST NOT contain:
+- Malicious JavaScript code, keyloggers, cryptominers, or unauthorized network redirects.
+- Exploitative, harmful, or non-consensual content.
+- Copyright-infringing assets without proper licensing or developer consent.
+
+#### 3. Service Availability
+MegaPlay reserves the right to suspend or remove any game that violates security sandboxing rules, size constraints (>50MB), or community safety guidelines.`,
+  },
+  {
+    id: 'cookies',
+    title: 'Cookie Policy',
+    slug: 'cookie-policy',
+    icon: 'Cookie',
+    lastUpdated: 'July 26, 2026',
+    content: `### MegaPlay Cookie Policy
+
+MegaPlay uses essential cookies and local storage tokens to ensure seamless platform operation.
+
+#### 1. Essential Cookies
+- **Theme Preferences:** Storing your preference for Light or Dark mode.
+- **Session Auth:** Remembering active developer login state.
+- **Game Progress:** Saving local game checkpoints (e.g. YourCraft voxel world state).
+
+#### 2. Third-Party Ad Cookies
+Google AdSense uses cookies to serve unobtrusive advertisements based on standard web visits. You can manage your ad personalization settings at any time via your browser settings.`,
+  },
+  {
+    id: 'dmca',
+    title: 'DMCA / Copyright Policy',
+    slug: 'dmca-policy',
+    icon: 'Scale',
+    lastUpdated: 'July 26, 2026',
+    content: `### DMCA & Copyright Infringement Notice
+
+MegaPlay respects copyright laws and responds promptly to DMCA takedown notices.
+
+If you believe a game hosted on MegaPlay infringes your copyright, please submit a notice containing:
+1. Identification of the copyrighted work claimed to have been infringed.
+2. Direct URL link to the game on MegaPlay.
+3. Your contact information (Name, Email, Physical Address).
+4. A statement under penalty of perjury that the information is accurate.
+
+Submit notices to **copyright@megaplay.io**.`,
+  },
+  {
+    id: 'community',
+    title: 'Community Guidelines',
+    slug: 'community-guidelines',
+    icon: 'Users',
+    lastUpdated: 'July 26, 2026',
+    content: `### MegaPlay Community Guidelines
+
+MegaPlay is built for gamers and developers to share creativity.
+- **Be Respectful:** Constructive feedback in game reviews and comments is encouraged. Harassment or toxic behavior will lead to account suspension.
+- **No Spamming:** Do not flood game comment sections or game upload forms with spam links.
+- **Fair Play:** Do not attempt to reverse-engineer or breach sandbox container security.`,
+  },
+  {
+    id: 'developer-agreement',
+    title: 'Developer Agreement',
+    slug: 'developer-agreement',
+    icon: 'Code',
+    lastUpdated: 'July 26, 2026',
+    content: `### Developer Publishing Agreement
+
+#### 1. File Sandboxing
+Every uploaded ZIP or HTML file is scanned prior to publishing. Games run in an isolated origin iframe.
+
+#### 2. Revenue & Ad Placements
+Developers receive recognition and badge credentials. Ad placements on MegaPlay are placed in designated areas (Sidebar, Between Lists, Below Description, Footer) and NEVER inside active game canvas viewports.`,
   },
 ];

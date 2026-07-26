@@ -1,135 +1,185 @@
-import React from 'react';
-import { UserAccount } from '../types';
+import React, { useState, useRef, useEffect } from 'react';
+import { Logo } from './Logo';
+import { Game, UserProfile } from '../types';
 import {
   Search,
-  Plus,
-  Bot,
-  ShieldCheck,
+  Upload,
   User,
+  Sun,
+  Moon,
+  Trophy,
+  ShieldCheck,
   Sparkles,
-  Layers,
-  Globe,
-  Bell,
-  Cpu
+  Gamepad2,
+  X
 } from 'lucide-react';
 
 interface HeaderProps {
-  currentUser: UserAccount;
+  games: Game[];
+  currentUser: UserProfile;
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  onOpenNewAppModal: () => void;
-  onOpenLoginModal: () => void;
-  onToggleAiDrawer: () => void;
-  liveAppsCount: number;
+  onSelectGame: (game: Game) => void;
+  onOpenUpload: () => void;
+  onOpenProfile: () => void;
+  onOpenAchievements: () => void;
+  isDarkMode: boolean;
+  onToggleTheme: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  games,
   currentUser,
   searchQuery,
   onSearchChange,
-  onOpenNewAppModal,
-  onOpenLoginModal,
-  onToggleAiDrawer,
-  liveAppsCount,
+  onSelectGame,
+  onOpenUpload,
+  onOpenProfile,
+  onOpenAchievements,
+  isDarkMode,
+  onToggleTheme,
 }) => {
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  // Filter autocomplete suggestions
+  const suggestions = searchQuery.trim()
+    ? games.filter(
+        (g) =>
+          g.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          g.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          g.authorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          g.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()))
+      ).slice(0, 5)
+    : [];
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setIsSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-30 w-full glass-panel border-b border-white/10 px-4 md:px-8 py-3 transition-all">
-      <div className="flex flex-col md:flex-row items-center justify-between gap-3 max-w-7xl mx-auto">
-        {/* Brand Title */}
-        <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
-          <div className="flex items-center gap-2.5">
-            <div className="relative flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 p-0.5 shadow-lg shadow-indigo-500/20">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-                <Layers className="w-5 h-5 text-indigo-400" />
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-200 bg-clip-text text-transparent">
-                  Abidarman App Hub
-                </h1>
-                <span className="px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300">
-                  Glassmorphism
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 hidden sm:block">
-                Grade 10 STEM Projects & Father's Digoff Web App Portal
-              </p>
-            </div>
+    <header className="sticky top-0 z-40 w-full bg-[var(--bg-surface)] border-b border-[var(--border-color)] backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        {/* Logo */}
+        <div className="flex items-center gap-6 shrink-0">
+          <Logo size="md" />
+        </div>
+
+        {/* Search Bar with Autocomplete */}
+        <div ref={searchRef} className="relative flex-1 max-w-xl">
+          <div className="relative flex items-center">
+            <Search className="absolute left-3.5 w-4 h-4 text-stone-400 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search games, categories, developers..."
+              value={searchQuery}
+              onChange={(e) => {
+                onSearchChange(e.target.value);
+                setIsSearchFocused(true);
+              }}
+              onFocus={() => setIsSearchFocused(true)}
+              className="w-full pl-10 pr-9 py-2 rounded-xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-[var(--text-primary)] placeholder-stone-400 focus:outline-none focus:border-orange-500 transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="absolute right-3 p-0.5 rounded-full hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-400"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
-          {/* Mobile Profile Trigger */}
+          {/* Autocomplete Suggestions Dropdown */}
+          {isSearchFocused && suggestions.length > 0 && (
+            <div className="absolute left-0 right-0 top-full mt-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl shadow-xl overflow-hidden z-50 text-xs">
+              <div className="px-3 py-1.5 bg-stone-100 dark:bg-stone-800 text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                Matching Games
+              </div>
+              <div className="divide-y divide-stone-100 dark:divide-stone-800">
+                {suggestions.map((game) => (
+                  <button
+                    key={game.id}
+                    onClick={() => {
+                      onSelectGame(game);
+                      setIsSearchFocused(false);
+                    }}
+                    className="w-full p-2.5 flex items-center gap-3 hover:bg-[var(--hover-orange)] text-left transition-colors"
+                  >
+                    <img
+                      src={game.coverUrl}
+                      alt={game.title}
+                      className="w-10 h-10 rounded-lg object-cover shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-[var(--text-primary)] truncate flex items-center gap-1.5">
+                        <span>{game.title}</span>
+                        {game.isVerifiedDev && (
+                          <ShieldCheck className="w-3 h-3 text-emerald-500 shrink-0" />
+                        )}
+                      </div>
+                      <div className="text-[11px] text-stone-400 flex items-center gap-2 mt-0.5">
+                        <span>{game.category}</span>
+                        <span>•</span>
+                        <span>By {game.authorName}</span>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Action Controls */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Achievements Icon */}
           <button
-            onClick={onOpenLoginModal}
-            className="md:hidden flex items-center gap-1.5 p-1.5 rounded-xl bg-white/5 border border-white/10"
+            onClick={onOpenAchievements}
+            title="View Achievements & Badges"
+            className="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:border-orange-500 transition-all relative"
+          >
+            <Trophy className="w-4 h-4 text-amber-500" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-orange-500" />
+          </button>
+
+          {/* Theme Toggle Button */}
+          <button
+            onClick={onToggleTheme}
+            title={isDarkMode ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+            className="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:border-orange-500 transition-all"
+          >
+            {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
+          </button>
+
+          {/* Upload Game Button */}
+          <button
+            onClick={onOpenUpload}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl mp-btn-primary text-xs font-bold shadow-sm"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Upload</span>
+          </button>
+
+          {/* User Profile Avatar / Login */}
+          <button
+            onClick={onOpenProfile}
+            className="flex items-center gap-2 p-1.5 rounded-xl border border-stone-200 dark:border-stone-700 hover:border-orange-500 transition-all"
           >
             <img
               src={currentUser.avatar}
               alt={currentUser.name}
-              className="w-7 h-7 rounded-full object-cover border border-indigo-400"
+              className="w-7 h-7 rounded-lg object-cover"
             />
-          </button>
-        </div>
-
-        {/* Global Search Bar */}
-        <div className="relative w-full md:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search web apps, STEM tools, digoff..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl glass-input placeholder:text-slate-500 border border-white/15 focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/40 transition-all"
-          />
-        </div>
-
-        {/* Quick Actions & User Switcher */}
-        <div className="flex items-center gap-2.5 w-full md:w-auto justify-end">
-          {/* Status Badge */}
-          <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            <span className="hidden md:inline text-xs font-semibold text-[var(--text-primary)]">
+              {currentUser.name}
             </span>
-            <span>{liveAppsCount} Apps Active</span>
-          </div>
-
-          {/* AI Co-Pilot Button */}
-          <button
-            onClick={onToggleAiDrawer}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-200 text-xs font-medium transition-all shadow-sm"
-            title="Open Gemini AI Co-Pilot Assistant"
-          >
-            <Sparkles className="w-4 h-4 text-purple-400 animate-pulse" />
-            <span className="hidden sm:inline">AI Co-Pilot</span>
-          </button>
-
-          {/* Deploy App Button */}
-          <button
-            onClick={onOpenNewAppModal}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl glass-button text-xs font-semibold text-white shadow-md transition-all"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Deploy Web App</span>
-          </button>
-
-          {/* User Account Button */}
-          <button
-            onClick={onOpenLoginModal}
-            className="hidden md:flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 transition-all text-left"
-          >
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="w-7 h-7 rounded-full object-cover border border-indigo-400"
-            />
-            <div className="leading-none">
-              <span className="block font-semibold text-xs text-white">{currentUser.name}</span>
-              <span className="text-[10px] text-indigo-300 font-medium">
-                {currentUser.role === 'admin' ? 'Grade 10 Creator' : currentUser.role === 'father' ? 'Father (Digoff)' : 'Guest'}
-              </span>
-            </div>
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400 ml-1" />
           </button>
         </div>
       </div>
